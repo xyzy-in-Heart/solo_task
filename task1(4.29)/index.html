@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D 智能音箱展示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #0a0a0f 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* 页面容器 */
+        .container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* 顶部导航 */
+        .header {
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.5), transparent);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #00d4ff, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: #a0a0a0;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #00d4ff;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            display: flex;
+            position: relative;
+        }
+
+        /* 左侧产品信息 */
+        .product-info {
+            flex: 1;
+            padding: 150px 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            z-index: 50;
+        }
+
+        .product-badge {
+            display: inline-block;
+            background: linear-gradient(90deg, rgba(0, 212, 255, 0.2), rgba(124, 58, 237, 0.2));
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 12px;
+            letter-spacing: 2px;
+            color: #00d4ff;
+            margin-bottom: 20px;
+            width: fit-content;
+        }
+
+        .product-title {
+            font-size: 48px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #ffffff, #a0a0a0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .product-subtitle {
+            font-size: 18px;
+            color: #a0a0a0;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        /* 卖点列表 */
+        .features {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .feature-item:hover {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: rgba(0, 212, 255, 0.3);
+        }
+
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(124, 58, 237, 0.2));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .feature-text h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 3px;
+            color: #ffffff;
+        }
+
+        .feature-text p {
+            font-size: 12px;
+            color: #707070;
+        }
+
+        /* CTA 按钮区 */
+        .cta-section {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .price {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .price .current-price {
+            font-size: 36px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #00d4ff, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .price .original-price {
+            font-size: 14px;
+            color: #505050;
+            text-decoration: line-through;
+        }
+
+        .btn-primary {
+            padding: 18px 40px;
+            background: linear-gradient(90deg, #00d4ff, #7c3aed);
+            border: none;
+            border-radius: 30px;
+            color: #000000;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 212, 255, 0.4);
+        }
+
+        .btn-secondary {
+            padding: 18px 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(0, 212, 255, 0.5);
+        }
+
+        /* 右侧3D展示区 */
+        .product-viewer {
+            flex: 1;
+            position: relative;
+            min-height: 500px;
+        }
+
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        /* 3D区域装饰效果 */
+        .glow-effect {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.15) 0%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        /* 交互提示 */
+        .interaction-hint {
+            position: absolute;
+            bottom: 40px;
+            right: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 12px;
+            color: #707070;
+            z-index: 100;
+        }
+
+        .interaction-hint span {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 1px solid #505050;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+        }
+
+        /* 底部 */
+        .footer {
+            padding: 20px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(0, 0, 0, 0.3);
+            z-index: 100;
+        }
+
+        .footer-left {
+            font-size: 12px;
+            color: #505050;
+        }
+
+        .footer-right {
+            display: flex;
+            gap: 30px;
+        }
+
+        .footer-right a {
+            color: #505050;
+            text-decoration: none;
+            font-size: 12px;
+            transition: color 0.3s ease;
+        }
+
+        .footer-right a:hover {
+            color: #00d4ff;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1024px) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .product-info {
+                padding: 120px 30px 30px;
+            }
+
+            .product-title {
+                font-size: 36px;
+            }
+
+            .product-viewer {
+                min-height: 400px;
+                order: -1;
+            }
+
+            .glow-effect {
+                width: 300px;
+                height: 300px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .header {
+                padding: 15px 20px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .product-info {
+                padding: 100px 20px 20px;
+            }
+
+            .product-title {
+                font-size: 28px;
+            }
+
+            .product-subtitle {
+                font-size: 14px;
+            }
+
+            .cta-section {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .btn-primary, .btn-secondary {
+                width: 100%;
+                text-align: center;
+            }
+
+            .footer {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px 20px;
+            }
+
+            .footer-right {
+                gap: 20px;
+            }
+
+            .interaction-hint {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航 -->
+        <header class="header">
+            <div class="logo">AUDIOX</div>
+            <nav class="nav-links">
+                <a href="#">产品</a>
+                <a href="#">技术</a>
+                <a href="#">支持</a>
+                <a href="#">关于</a>
+            </nav>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 左侧产品信息 -->
+            <section class="product-info">
+                <span class="product-badge">NEW 2024</span>
+                <h1 class="product-title">SmartSpeaker<br>Pro Max</h1>
+                <p class="product-subtitle">重新定义音质体验，搭载最新AI技术，为您带来沉浸式听觉盛宴。</p>
+
+                <!-- 卖点列表 -->
+                <div class="features">
+                    <div class="feature-item">
+                        <div class="feature-icon">🎵</div>
+                        <div class="feature-text">
+                            <h4>360° 环绕立体声</h4>
+                            <p>Hi-Res Audio 认证，全向发声技术</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🤖</div>
+                        <div class="feature-text">
+                            <h4>AI 智能助手</h4>
+                            <p>支持语音控制，智能场景联动</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🔋</div>
+                        <div class="feature-text">
+                            <h4>24小时续航</h4>
+                            <p>快充10分钟，畅享4小时</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CTA 按钮 -->
+                <div class="cta-section">
+                    <div class="price">
+                        <span class="current-price">¥1,299</span>
+                        <span class="original-price">¥1,599</span>
+                    </div>
+                    <button class="btn-primary">立即购买</button>
+                    <button class="btn-secondary">查看详情</button>
+                </div>
+            </section>
+
+            <!-- 右侧3D展示区 -->
+            <section class="product-viewer">
+                <div class="glow-effect"></div>
+                <div id="canvas-container"></div>
+                <div class="interaction-hint">
+                    <span>🖱️</span>
+                    <span>拖拽旋转 · 滚轮缩放</span>
+                </div>
+            </section>
+        </main>
+
+        <!-- 底部 -->
+        <footer class="footer">
+            <div class="footer-left">© 2024 AUDIOX. All rights reserved.</div>
+            <div class="footer-right">
+                <a href="#">隐私政策</a>
+                <a href="#">使用条款</a>
+                <a href="#">联系我们</a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 引入 Three.js 和 OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        /**
+         * ============================================
+         * Three.js 3D产品展示核心代码
+         * ============================================
+         * 
+         * 【如何替换成你自己的3D模型】
+         * 1. 准备好你的 glTF/GLB 格式模型文件
+         * 2. 引入 GLTFLoader: import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+         * 3. 移除下方的 createSpeakerModel() 函数调用
+         * 4. 使用 GLTFLoader 加载你的模型，示例代码：
+         * 
+         *    const loader = new GLTFLoader();
+         *    loader.load('path/to/your/model.gltf', (gltf) => {
+         *        const model = gltf.scene;
+         *        model.scale.set(1, 1, 1); // 根据需要调整缩放
+         *        model.position.set(0, 0, 0); // 根据需要调整位置
+         *        scene.add(model);
+         *    });
+         * 
+         * ============================================
+         */
+
+        // 全局变量
+        let scene, camera, renderer, controls;
+        let speakerModel;
+        const container = document.getElementById('canvas-container');
+
+        // 初始化
+        init();
+        animate();
+
+        /**
+         * 初始化 Three.js 场景
+         */
+        function init() {
+            // 1. 创建场景
+            createScene();
+
+            // 2. 创建相机
+            createCamera();
+
+            // 3. 创建渲染器
+            createRenderer();
+
+            // 4. 添加灯光
+            createLights();
+
+            // 5. 创建3D模型（智能音箱）
+            createSpeakerModel();
+
+            // 6. 设置交互控制器
+            createControls();
+
+            // 7. 监听窗口大小变化
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        /**
+         * 创建场景
+         */
+        function createScene() {
+            scene = new THREE.Scene();
+            // 场景背景设为透明，让CSS背景显示出来
+            scene.background = null;
+        }
+
+        /**
+         * 创建相机
+         * - PerspectiveCamera: 透视相机，有远近效果
+         * - 参数: 视野角度, 宽高比, 近裁剪面, 远裁剪面
+         */
+        function createCamera() {
+            const aspect = container.clientWidth / container.clientHeight;
+            camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 1000);
+            // 相机位置
+            camera.position.set(5, 3, 8);
+            // 相机看向场景中心
+            camera.lookAt(0, 0, 0);
+        }
+
+        /**
+         * 创建渲染器
+         */
+        function createRenderer() {
+            renderer = new THREE.WebGLRenderer({
+                antialias: true, // 抗锯齿
+                alpha: true      // 透明背景
+            });
+            // 设置渲染器大小
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            // 设置像素比，避免在高DPI屏幕模糊
+            renderer.setPixelRatio(window.devicePixelRatio);
+            // 启用阴影映射
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            // 将渲染器的DOM元素添加到容器中
+            container.appendChild(renderer.domElement);
+        }
+
+        /**
+         * 创建灯光系统
+         * - 环境光: 提供基础照明
+         * - 主光源: 方向性光，产生阴影
+         * - 补光灯: 消除死黑区域
+         * - 点光源: 增加科技感光效
+         */
+        function createLights() {
+            // 环境光 - 柔和的基础照明
+            const ambientLight = new THREE.AmbientLight(0x404060, 0.5);
+            scene.add(ambientLight);
+
+            // 主光源 - 来自左上方
+            const mainLight = new THREE.DirectionalLight(0xffffff, 1.2);
+            mainLight.position.set(5, 10, 5);
+            mainLight.castShadow = true;
+            // 优化阴影质量
+            mainLight.shadow.mapSize.width = 2048;
+            mainLight.shadow.mapSize.height = 2048;
+            mainLight.shadow.camera.near = 0.5;
+            mainLight.shadow.camera.far = 50;
+            scene.add(mainLight);
+
+            // 补光灯 - 来自右上方
+            const fillLight = new THREE.DirectionalLight(0x00d4ff, 0.4);
+            fillLight.position.set(-5, 5, -5);
+            scene.add(fillLight);
+
+            // 底部补光 - 消除底部阴影
+            const bottomLight = new THREE.DirectionalLight(0x7c3aed, 0.3);
+            bottomLight.position.set(0, -5, 0);
+            scene.add(bottomLight);
+
+            // 点光源 - 科技感装饰光
+            const pointLight1 = new THREE.PointLight(0x00d4ff, 0.5, 20);
+            pointLight1.position.set(3, 2, 3);
+            scene.add(pointLight1);
+
+            const pointLight2 = new THREE.PointLight(0x7c3aed, 0.5, 20);
+            pointLight2.position.set(-3, 1, -3);
+            scene.add(pointLight2);
+        }
+
+        /**
+         * 创建智能音箱3D模型
+         * 使用 Three.js 内置几何体组合而成
+         * 替换模型时可移除这部分代码，使用 GLTFLoader 加载外部模型
+         */
+        function createSpeakerModel() {
+            // 创建一个组来包含所有音箱部件
+            speakerModel = new THREE.Group();
+
+            // ========== 1. 音箱主体（圆柱体） ==========
+            const bodyGeometry = new THREE.CylinderGeometry(1.2, 1.2, 2.5, 64, 64, true);
+            // 翻转法线，使纹理贴在内侧（模拟金属网罩效果）
+            bodyGeometry.scale(-1, 1, 1);
+
+            // 主材质 - 深色金属质感
+            const bodyMaterial = new THREE.MeshStandardMaterial({
+                color: 0x1a1a1a,
+                metalness: 0.8,
+                roughness: 0.3,
+                side: THREE.DoubleSide
+            });
+
+            // 金属网罩材质 - 带透明孔效果
+            const meshMaterial = new THREE.MeshStandardMaterial({
+                color: 0x2a2a2a,
+                metalness: 0.6,
+                roughness: 0.4,
+                transparent: true,
+                opacity: 0.9,
+                side: THREE.DoubleSide
+            });
+
+            const bodyMesh = new THREE.Mesh(bodyGeometry, meshMaterial);
+            bodyMesh.castShadow = true;
+            bodyMesh.receiveShadow = true;
+            speakerModel.add(bodyMesh);
+
+            // ========== 2. 顶部和底部盖子 ==========
+            const capGeometry = new THREE.CylinderGeometry(1.21, 1.21, 0.08, 64);
+            const capMaterial = new THREE.MeshStandardMaterial({
+                color: 0x0a0a0a,
+                metalness: 0.9,
+                roughness: 0.1
+            });
+
+            // 顶部盖
+            const topCap = new THREE.Mesh(capGeometry, capMaterial);
+            topCap.position.y = 1.29;
+            topCap.castShadow = true;
+            topCap.receiveShadow = true;
+            speakerModel.add(topCap);
+
+            // 底部盖
+            const bottomCap = new THREE.Mesh(capGeometry, capMaterial);
+            bottomCap.position.y = -1.29;
+            bottomCap.castShadow = true;
+            bottomCap.receiveShadow = true;
+            speakerModel.add(bottomCap);
+
+            // ========== 3. 顶部控制区域 ==========
+            // 控制盘面
+            const controlPanelGeometry = new THREE.CylinderGeometry(1.0, 1.0, 0.05, 64);
+            const controlPanelMaterial = new THREE.MeshStandardMaterial({
+                color: 0x151515,
+                metalness: 0.7,
+                roughness: 0.3
+            });
+            const controlPanel = new THREE.Mesh(controlPanelGeometry, controlPanelMaterial);
+            controlPanel.position.y = 1.35;
+            controlPanel.castShadow = true;
+            controlPanel.receiveShadow = true;
+            speakerModel.add(controlPanel);
+
+            // 中央按钮
+            const centerButtonGeometry = new THREE.CylinderGeometry(0.25, 0.25, 0.06, 32);
+            const buttonMaterial = new THREE.MeshStandardMaterial({
+                color: 0x00d4ff,
+                emissive: 0x00d4ff,
+                emissiveIntensity: 0.3,
+                metalness: 0.5,
+                roughness: 0.2
+            });
+            const centerButton = new THREE.Mesh(centerButtonGeometry, buttonMaterial);
+            centerButton.position.y = 1.40;
+            centerButton.castShadow = true;
+            speakerModel.add(centerButton);
+
+            // 周围小按钮
+            const smallButtonGeometry = new THREE.CylinderGeometry(0.08, 0.08, 0.04, 16);
+            const smallButtonMaterial = new THREE.MeshStandardMaterial({
+                color: 0x333333,
+                metalness: 0.6,
+                roughness: 0.3
+            });
+
+            for (let i = 0; i < 6; i++) {
+                const angle = (i / 6) * Math.PI * 2;
+                const radius = 0.6;
+                const smallButton = new THREE.Mesh(smallButtonGeometry, smallButtonMaterial);
+                smallButton.position.set(
+                    Math.cos(angle) * radius,
+                    1.39,
+                    Math.sin(angle) * radius
+                );
+                smallButton.castShadow = true;
+                speakerModel.add(smallButton);
+            }
+
+            // ========== 4. 环形装饰灯 ==========
+            const ringGeometry = new THREE.TorusGeometry(1.1, 0.02, 16, 100);
+            const ringMaterial = new THREE.MeshStandardMaterial({
+                color: 0x00d4ff,
+                emissive: 0x00d4ff,
+                emissiveIntensity: 0.5,
+                metalness: 0.9,
+                roughness: 0.1
+            });
+
+            // 顶部环
+            const topRing = new THREE.Mesh(ringGeometry, ringMaterial);
+            topRing.position.y = 1.0;
+            topRing.rotation.x = Math.PI / 2;
+            speakerModel.add(topRing);
+
+            // 底部环 - 紫色
+            const bottomRingMaterial = ringMaterial.clone();
+            bottomRingMaterial.color.set(0x7c3aed);
+            bottomRingMaterial.emissive.set(0x7c3aed);
+            const bottomRing = new THREE.Mesh(ringGeometry, bottomRingMaterial);
+            bottomRing.position.y = -1.0;
+            bottomRing.rotation.x = Math.PI / 2;
+            speakerModel.add(bottomRing);
+
+            // ========== 5. 底座 ==========
+            const baseGeometry = new THREE.CylinderGeometry(1.3, 1.4, 0.15, 64);
+            const baseMaterial = new THREE.MeshStandardMaterial({
+                color: 0x050505,
+                metalness: 0.8,
+                roughness: 0.2
+            });
+            const base = new THREE.Mesh(baseGeometry, baseMaterial);
+            base.position.y = -1.45;
+            base.castShadow = true;
+            base.receiveShadow = true;
+            speakerModel.add(base);
+
+            // ========== 6. 添加到场景 ==========
+            scene.add(speakerModel);
+        }
+
+        /**
+         * 创建交互控制器
+         * OrbitControls 提供:
+         * - 鼠标拖拽: 旋转视角
+         * - 滚轮: 缩放
+         * - 右键拖拽: 平移
+         */
+        function createControls() {
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            
+            // 启用阻尼效果，使交互更平滑
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            
+            // 自动旋转（可选）
+            controls.autoRotate = true;
+            controls.autoRotateSpeed = 1.0; // 自动旋转速度
+            
+            // 限制旋转角度（可选，根据需要调整）
+            // controls.minPolarAngle = Math.PI / 4;
+            // controls.maxPolarAngle = Math.PI / 2;
+            
+            // 限制缩放范围
+            controls.minDistance = 4;
+            controls.maxDistance = 15;
+            
+            // 禁用平移，只允许旋转和缩放
+            controls.enablePan = false;
+        }
+
+        /**
+         * 窗口大小变化时更新相机和渲染器
+         */
+        function onWindowResize() {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        /**
+         * 动画循环
+         */
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // 更新控制器（阻尼效果需要）
+            controls.update();
+
+            // 可选: 给模型添加一些微动效
+            if (speakerModel) {
+                // 轻微上下浮动
+                const time = Date.now() * 0.001;
+                speakerModel.position.y = Math.sin(time * 0.5) * 0.05;
+            }
+
+            // 渲染场景
+            renderer.render(scene, camera);
+        }
+    </script>
+</body>
+</html>
